@@ -1,7 +1,10 @@
+import html
+import json
 import sqlite3
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -26,7 +29,9 @@ BASE_URLS = [
     "https://api4.binance.com",
     "https://api.binance.com",
 ]
-APP_VERSION = "3.0.0"
+APP_VERSION = "3.1.0"
+TR_TZ = ZoneInfo("Europe/Istanbul")
+DEFAULT_WATCHLIST = ["BTCUSDT", "ETHUSDT", "XRPUSDT", "SOLUSDT", "ADAUSDT", "AVAXUSDT", "LTCUSDT"]
 
 st.set_page_config(page_title="Borsa Intelligence", page_icon="📈", layout="wide", initial_sidebar_state="expanded")
 
@@ -71,6 +76,19 @@ div[data-testid="stDataFrame"] { border: 1px solid #243a56; border-radius: 12px;
 .bi-card { border:1px solid #263d5c; border-radius:14px; background:#101d30; padding:14px 16px; }
 div[data-testid="stAlert"] { border-radius: 12px; }
 footer { visibility: hidden; }
+.bi-pill { display:inline-block; font-size:.78rem; font-weight:700; color:#86efac; background:rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.35); padding:3px 10px; border-radius:99px; }
+.bi-section { color:#7dd3fc; font-size:.78rem; letter-spacing:.14em; font-weight:800; margin:.6rem 0 .4rem; }
+.bi-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; margin:.4rem 0 1.2rem; }
+.bi-cc { border:1px solid #263d5c; border-radius:18px; background:linear-gradient(150deg,#14243a,#0f1b2d); padding:14px 16px 12px; }
+.bi-ch { display:flex; align-items:center; gap:10px; }
+.bi-lg { width:36px; height:36px; border-radius:50%; flex:none; display:grid; place-items:center; font-weight:800; font-size:.72rem; color:#0b1424; }
+.bi-nm { flex:1; line-height:1.25; } .bi-nm b { display:block; color:#f3f7ff; font-size:1rem; } .bi-nm small { color:#9fb2ca; font-size:.78rem; }
+.bi-cp { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-top:10px; }
+.bi-cp b { color:#f3f7ff; font-size:1.6rem; font-weight:800; font-variant-numeric:tabular-nums; }
+.bi-chg { font-size:.82rem; font-weight:800; padding:2px 9px; border-radius:99px; white-space:nowrap; }
+.bi-chg.u { color:#4ade80; background:rgba(34,197,94,.14); } .bi-chg.d { color:#f87171; background:rgba(239,68,68,.14); }
+.bi-spark { display:block; width:100%; height:52px; margin-top:8px; }
+.bi-cz { display:flex; justify-content:space-between; gap:6px; color:#9fb2ca; font-size:.76rem; margin-top:6px; font-variant-numeric:tabular-nums; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -143,6 +161,77 @@ def get_klines(symbol, interval="1h", limit=220):
     df["open_time"] = pd.to_datetime(df["open_time"], unit="ms", utc=True)
     df["close_time"] = pd.to_datetime(df["close_time"], unit="ms", utc=True)
     return df
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def get_watch_tickers(symbols):
+    """24 saatlik özet, takip listesindeki pariteler için tek istekte."""
+    r, _source = binance_get("/api/v3/ticker/24hr", params={"symbols": json.dumps(list(symbols), separators=(",", ":"))}, timeout=15)
+    return {x["symbol"]: x for x in r.json()}
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def get_sparkline(symbol):
+    """Son 7 günün saatlik kapanışları (168 mum)."""
+    r, _source = binance_get("/api/v3/klines", params={"symbol": symbol, "interval": "1h", "limit": 168}, timeout=15)
+    return [float(k[4]) for k in r.json()]
+
+
+def spark_svg(points, up):
+    if not points or len(points) < 2:
+        return ""
+    lo, hi = min(points), max(points)
+    rng = (hi - lo) or 1.0
+    w, h = 240, 52
+    xy = [(i / (len(points) - 1) * w, h - 3 - (v - lo) / rng * (h - 6)) for i, v in enumerate(points)]
+    d = "M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in xy)
+    c = "#22c55e" if up else "#ef4444"
+    return (f'<svg class="bi-spark" viewBox="0 0 {w} {h}" preserveAspectRatio="none">'
+            f'<path d="{d}L{w},{h}L0,{h}Z" fill="{c}" fill-opacity=".14"/>'
+            f'<path d="{d}" fill="none" stroke="{c}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>')
+
+
+LOGO_COLORS = {"BTC": "#f7931a", "ETH": "#8ea2ff", "XRP": "#cbd5e1", "SOL": "#c084fc", "ADA": "#60a5fa",
+               "AVAX": "#f87171", "LTC": "#bfdbfe", "BNB": "#facc15", "DOGE": "#fcd34d", "LINK": "#3b82f6"}
+
+
+def watch_card(symbol, t, points):
+    base = symbol[:-4] if symbol.endswith("USDT") else symbol
+    price = float(t["lastPrice"]); chg = float(t["priceChangePercent"])
+    hi = float(t["highPrice"]); lo = float(t["lowPrice"])
+    up = (points[-1] >= points[0]) if points and len(points) > 1 else chg >= 0
+    week = ((points[-1] / points[0] - 1) * 100) if points and len(points) > 1 and points[0] else None
+    color = LOGO_COLORS.get(base, "#7dd3fc")
+    arrow = "▲" if chg >= 0 else "▼"
+    week_txt = f"7g {week:+.1f}%" if week is not None else ""
+    return (f'<div class="bi-cc"><div class="bi-ch"><span class="bi-lg" style="background:{color}">{html.escape(base[:4])}</span>'
+            f'<span class="bi-nm"><b>{html.escape(base)}</b><small>{html.escape(symbol)} · Binance Spot</small></span></div>'
+            f'<div class="bi-cp"><b>${fmt_price(price)}</b><span class="bi-chg {"u" if chg >= 0 else "d"}">{arrow} {abs(chg):.2f}%</span></div>'
+            f'{spark_svg(points, up)}'
+            f'<div class="bi-cz"><span>24s ↓ {fmt_price(lo)}</span><span>{week_txt}</span><span>24s ↑ {fmt_price(hi)}</span></div></div>')
+
+
+def render_watchlist(symbols):
+    if not symbols:
+        st.caption("Takip listesi boş. Soldaki menüden parite ekleyin.")
+        return
+    try:
+        tick = get_watch_tickers(tuple(symbols))
+    except Exception as exc:
+        st.warning(f"Takip listesi fiyatları alınamadı: {str(exc)[:160]}")
+        return
+    cards = []
+    for sym in symbols:
+        t = tick.get(sym)
+        if not t:
+            continue
+        try:
+            pts = get_sparkline(sym)
+        except Exception:
+            pts = []
+        cards.append(watch_card(sym, t, pts))
+    st.markdown('<div class="bi-cards">' + "".join(cards) + "</div>", unsafe_allow_html=True)
+    st.caption(f"Güncellendi: {datetime.now(TR_TZ).strftime('%d.%m.%Y %H:%M:%S')} (Türkiye) · 7 günlük grafik: 1 saatlik kapanışlar · Fiyatlar dakikada bir yenilenir.")
 
 
 def indicators(df):
@@ -256,6 +345,10 @@ with st.sidebar:
     st.caption("PREMIUM MARKET TERMINAL")
     page = st.radio("MENÜ", ["Genel Bakış", "Tüm Binance Tarayıcı", "Alım Fırsatları", "Teknik Analiz", "Sanal Portföy", "BIST Tarayıcı", "Analiz Geçmişi"], label_visibility="collapsed")
     st.divider()
+    st.markdown("**Takip listesi**")
+    watch_raw = st.text_input("Pariteler (virgülle)", value=", ".join(DEFAULT_WATCHLIST), help="Örn. BTCUSDT, ETHUSDT")
+    watchlist = [w.strip().upper() for w in watch_raw.split(",") if w.strip()][:20]
+    st.divider()
     st.markdown("**Piyasa ayarları**")
     interval = st.selectbox("Analiz zaman dilimi", ["1h", "4h", "1d"], index=0)
     deep_limit = st.slider("Detaylı teknik analiz adayı", 10, 60, 30, 5)
@@ -282,7 +375,7 @@ with col_scan:
 with col_refresh:
     refresh = st.button("↻ Veriyi yenile", use_container_width=True)
 with col_stamp:
-    st.markdown(f"<div class='bi-note'>Türkiye saati: {datetime.now().astimezone().strftime('%d.%m.%Y %H:%M:%S')} · Veri kaynağı: Binance Spot public API</div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='bi-note'>Türkiye saati: {datetime.now(TR_TZ).strftime('%d.%m.%Y %H:%M:%S')} · Veri kaynağı: Binance Spot public API</div>", unsafe_allow_html=True)
 if refresh:
     get_exchange_symbols.clear(); get_all_24h_tickers.clear(); get_klines.clear()
     st.session_state.scan_df = None; st.session_state.analysis_df = None; st.session_state.analysis_details = {}
@@ -325,9 +418,17 @@ scan = st.session_state.scan_df
 analysis = st.session_state.analysis_df
 
 if page == "Genel Bakış":
+    st.markdown("<div class='bi-section'>TAKİP LİSTESİ · CANLI</div>", unsafe_allow_html=True)
+    if hasattr(st, "fragment"):
+        try:
+            st.fragment(run_every=60)(render_watchlist)(watchlist)
+        except TypeError:
+            render_watchlist(watchlist)
+    else:
+        render_watchlist(watchlist)
     st.markdown("<div class='bi-section'>PİYASA KONTROL MERKEZİ</div>", unsafe_allow_html=True)
     if scan is None:
-        st.info("Canlı piyasa özeti için önce 'TÜM PİYASAYI TARA' düğmesine basın. Tarama yapılmadan fiyat veya sinyal uydurulmaz.")
+        st.info("Tüm piyasanın taraması ve alım/risk sinyalleri için 'TÜM PİYASAYI TARA' düğmesine basın.")
     else:
         signals = analysis if analysis is not None else pd.DataFrame()
         buy_count = int((signals.status == "ALIM İZLE").sum()) if not signals.empty else 0
@@ -337,7 +438,7 @@ if page == "Genel Bakış":
         c2.metric("TEKNİK ANALİZ", f"{len(signals):,}")
         c3.metric("ALIM İZLEME", buy_count)
         c4.metric("RİSK UYARISI", risk_count)
-        st.caption(f"Son tarama: {st.session_state.get('scan_time', datetime.now(timezone.utc)).astimezone().strftime('%d.%m.%Y %H:%M:%S %Z')} · Binance Spot public REST API · Ayrıntılı göstergeler son kapanmış mumlardan hesaplanır.")
+        st.caption(f"Son tarama: {st.session_state.get('scan_time', datetime.now(timezone.utc)).astimezone(TR_TZ).strftime('%d.%m.%Y %H:%M:%S')} (Türkiye) · Binance Spot public REST API · Ayrıntılı göstergeler son kapanmış mumlardan hesaplanır.")
         if not signals.empty:
             buy = signals[signals.status == "ALIM İZLE"].copy()
             risk = signals[signals.status == "RİSK/SATIŞ İZLE"].copy()
@@ -452,7 +553,7 @@ elif page == "Teknik Analiz":
             ["Stop", fmt_price(a["stop"]), "Senaryo geçersizleşme seviyesi"]
         ], columns=["Seviye", "Fiyat", "Açıklama"])
         st.dataframe(lv, use_container_width=True, hide_index=True)
-        st.caption(f"Mum kaynağı: Binance Spot Klines · Son kullanılan kapanmış mum: {a['last_candle'].strftime('%d.%m.%Y %H:%M UTC')} · Destek/direnç son 48 kapanmış mumun en düşük/en yüksek değeridir. Hedefler ATR tabanlı koşullu senaryolardır; başarı olasılığı değildir.")
+        st.caption(f"Mum kaynağı: Binance Spot Klines · Son kullanılan kapanmış mum: {a['last_candle'].astimezone(TR_TZ).strftime('%d.%m.%Y %H:%M')} (Türkiye) · Destek/direnç son 48 kapanmış mumun en düşük/en yüksek değeridir. Hedefler ATR tabanlı koşullu senaryolardır; başarı olasılığı değildir.")
 
 elif page == "BIST Tarayıcı":
     st.subheader("BIST hisse tarayıcısı")
