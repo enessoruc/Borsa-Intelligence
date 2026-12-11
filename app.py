@@ -8,6 +8,7 @@ import time
 
 ROOT = Path(__file__).parent
 DB = ROOT / "data" / "borsa_demo.db"
+DB.parent.mkdir(parents=True, exist_ok=True)
 st.set_page_config(page_title="Borsa Intelligence", page_icon="📈", layout="wide")
 
 st.markdown("""
