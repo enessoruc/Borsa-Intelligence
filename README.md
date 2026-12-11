@@ -27,3 +27,8 @@ streamlit run app.py
 - Tarama kullanıcı tarafından başlatılır; uygulama açık değilken otomatik saatlik tarama veya Telegram bildirimi bu sürümde yoktur.
 - SQLite geçmişi Streamlit Cloud yeniden başlatmalarında kalıcı olmayabilir. Kalıcı kullanım için harici veritabanı gerekir.
 - Sanal portföy kayıtları gerçek emir değildir.
+
+
+## v3 API bağlantı düzeltmesi
+
+Genel piyasa verisi için önce Binance'in resmî `data-api.binance.vision` uç noktası denenir. Erişim yoksa resmî alternatif REST alan adları sırayla denenir. Hiçbir uç nokta erişilebilir değilse uygulama sinyal üretmez ve bağlantı hatasını gösterir.

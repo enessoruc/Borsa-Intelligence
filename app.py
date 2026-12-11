@@ -15,12 +15,37 @@ ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 DB = DATA_DIR / "borsa_intelligence.db"
-BASE_URL = "https://api.binance.com"
-APP_VERSION = "2.0.0"
+# Public market-data endpoints. Binance recommends data-api.binance.vision for public market data.
+# Alternate official REST hosts are tried only if the primary host is unreachable.
+BASE_URLS = [
+    "https://data-api.binance.vision",
+    "https://api-gcp.binance.com",
+    "https://api1.binance.com",
+    "https://api2.binance.com",
+    "https://api3.binance.com",
+    "https://api4.binance.com",
+    "https://api.binance.com",
+]
+APP_VERSION = "3.0.0"
 
 st.set_page_config(page_title="Borsa Intelligence", page_icon="📈", layout="wide", initial_sidebar_state="expanded")
 
 # Premium navy terminal styling, with responsive Streamlit layout.
+def binance_get(path, params=None, timeout=15):
+    """Fetch public Binance market data, trying official hosts in order."""
+    errors = []
+    for base in BASE_URLS:
+        try:
+            response = requests.get(f"{base}{path}", params=params, timeout=timeout,
+                                    headers={"User-Agent": "BorsaIntelligence/3.0"})
+            response.raise_for_status()
+            return response, base
+        except requests.RequestException as exc:
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            errors.append(f"{base}: HTTP {status}" if status else f"{base}: {exc.__class__.__name__}")
+    raise RuntimeError("Binance public veri uç noktalarına erişilemedi. " + " | ".join(errors))
+
+
 st.markdown("""
 <style>
 :root { color-scheme: dark; }
@@ -83,8 +108,7 @@ def save_snapshot(rows):
 
 @st.cache_data(ttl=60, show_spinner=False)
 def get_exchange_symbols():
-    r = requests.get(f"{BASE_URL}/api/v3/exchangeInfo", timeout=15)
-    r.raise_for_status()
+    r, _source = binance_get("/api/v3/exchangeInfo", timeout=20)
     data = r.json()
     symbols = []
     for x in data.get("symbols", []):
@@ -98,8 +122,7 @@ def get_exchange_symbols():
 
 @st.cache_data(ttl=60, show_spinner=False)
 def get_all_24h_tickers():
-    r = requests.get(f"{BASE_URL}/api/v3/ticker/24hr", timeout=20)
-    r.raise_for_status()
+    r, _source = binance_get("/api/v3/ticker/24hr", timeout=25)
     raw = r.json()
     return pd.DataFrame([{
         "symbol": x["symbol"], "price": float(x["lastPrice"]),
@@ -111,8 +134,7 @@ def get_all_24h_tickers():
 
 @st.cache_data(ttl=300, show_spinner=False)
 def get_klines(symbol, interval="1h", limit=220):
-    r = requests.get(f"{BASE_URL}/api/v3/klines", params={"symbol": symbol, "interval": interval, "limit": limit}, timeout=15)
-    r.raise_for_status()
+    r, _source = binance_get("/api/v3/klines", params={"symbol": symbol, "interval": interval, "limit": limit}, timeout=20)
     raw = r.json()
     cols = ["open_time", "open", "high", "low", "close", "volume", "close_time", "quote_volume", "trades", "taker_buy_base", "taker_buy_quote", "ignore"]
     df = pd.DataFrame(raw, columns=cols)
