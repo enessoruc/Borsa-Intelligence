@@ -29,7 +29,8 @@ BASE_URLS = [
     "https://api4.binance.com",
     "https://api.binance.com",
 ]
-APP_VERSION = "3.1.0"
+APP_VERSION = "3.2.0"
+TAKIP_FILE = ROOT / "takip.json"
 TR_TZ = ZoneInfo("Europe/Istanbul")
 DEFAULT_WATCHLIST = ["BTCUSDT", "ETHUSDT", "XRPUSDT", "SOLUSDT", "ADAUSDT", "AVAXUSDT", "LTCUSDT"]
 
@@ -88,6 +89,15 @@ footer { visibility: hidden; }
 .bi-chg { font-size:.82rem; font-weight:800; padding:2px 9px; border-radius:99px; white-space:nowrap; }
 .bi-chg.u { color:#4ade80; background:rgba(34,197,94,.14); } .bi-chg.d { color:#f87171; background:rgba(239,68,68,.14); }
 .bi-spark { display:block; width:100%; height:52px; margin-top:8px; }
+.bi-tag { font-size:.68rem; font-weight:800; padding:3px 8px; border-radius:99px; white-space:nowrap; letter-spacing:.02em; }
+.bi-tag.g { background:#16a34a; color:#fff; } .bi-tag.a { background:#b45309; color:#fff; } .bi-tag.r { background:#dc2626; color:#fff; } .bi-tag.n { background:#334155; color:#e2e8f0; }
+.bi-lv { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:8px; border-top:1px solid #20334e; padding-top:8px; }
+.bi-lv div { font-size:.72rem; color:#9fb2ca; line-height:1.3; } .bi-lv b { display:block; font-size:.84rem; color:#e8eef8; font-variant-numeric:tabular-nums; }
+.bi-lv i { font-style:normal; font-size:.72rem; } .bi-up { color:#4ade80 !important; } .bi-dn { color:#f87171 !important; }
+.bi-big { border:1px solid #263d5c; border-radius:14px; background:#101d30; padding:12px 14px; }
+.bi-big span { color:#9fb2ca; font-size:.78rem; } .bi-big b { display:block; font-size:1.7rem; font-weight:800; }
+.bi-li { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #20334e; font-size:.9rem; }
+.bi-li small { display:block; color:#9fb2ca; } .bi-li b { font-variant-numeric:tabular-nums; }
 .bi-cz { display:flex; justify-content:space-between; gap:6px; color:#9fb2ca; font-size:.76rem; margin-top:6px; font-variant-numeric:tabular-nums; }
 </style>
 """, unsafe_allow_html=True)
@@ -191,11 +201,12 @@ def spark_svg(points, up):
             f'<path d="{d}" fill="none" stroke="{c}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>')
 
 
+LIVE_PRICES = {}
 LOGO_COLORS = {"BTC": "#f7931a", "ETH": "#8ea2ff", "XRP": "#cbd5e1", "SOL": "#c084fc", "ADA": "#60a5fa",
                "AVAX": "#f87171", "LTC": "#bfdbfe", "BNB": "#facc15", "DOGE": "#fcd34d", "LINK": "#3b82f6"}
 
 
-def watch_card(symbol, t, points):
+def watch_card(symbol, t, points, a=None):
     base = symbol[:-4] if symbol.endswith("USDT") else symbol
     price = float(t["lastPrice"]); chg = float(t["priceChangePercent"])
     hi = float(t["highPrice"]); lo = float(t["lowPrice"])
@@ -204,17 +215,177 @@ def watch_card(symbol, t, points):
     color = LOGO_COLORS.get(base, "#7dd3fc")
     arrow = "▲" if chg >= 0 else "▼"
     week_txt = f"7g {week:+.1f}%" if week is not None else ""
+    stt = trade_status(a, price) if a else None
+    tag = f'<span class="bi-tag {stt[1]}">{html.escape(stt[0])}</span>' if stt else ""
     return (f'<div class="bi-cc"><div class="bi-ch"><span class="bi-lg" style="background:{color}">{html.escape(base[:4])}</span>'
-            f'<span class="bi-nm"><b>{html.escape(base)}</b><small>{html.escape(symbol)} · Binance Spot</small></span></div>'
+            f'<span class="bi-nm"><b>{html.escape(base)}</b><small>{html.escape(symbol)} · Binance Spot</small></span>{tag}</div>'
             f'<div class="bi-cp"><b>${fmt_price(price)}</b><span class="bi-chg {"u" if chg >= 0 else "d"}">{arrow} {abs(chg):.2f}%</span></div>'
-            f'{spark_svg(points, up)}'
+            f'{spark_svg(points, up)}{levels_html(a, price)}'
             f'<div class="bi-cz"><span>24s ↓ {fmt_price(lo)}</span><span>{week_txt}</span><span>24s ↑ {fmt_price(hi)}</span></div></div>')
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def _read_takip(mtime):
+    with open(TAKIP_FILE, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def load_takip():
+    """Depodaki takip.json: analiz seviyeleri (alım bölgesi, hedef, zarar-kes)."""
+    try:
+        data = _read_takip(TAKIP_FILE.stat().st_mtime)
+        return [a for a in data.get("analizler", []) if a.get("sym") and a.get("up") is not None]
+    except Exception:
+        return []
+
+
+def fmt_level(v):
+    try:
+        v = float(v)
+    except Exception:
+        return "—"
+    if abs(v) >= 1000: return f"{v:,.0f}"
+    if abs(v) >= 1: return f"{v:,.2f}"
+    return fmt_price(v)
+
+
+def pct(level, base):
+    try:
+        return (float(level) / float(base) - 1) * 100
+    except Exception:
+        return None
+
+
+def pct_txt(level, base):
+    v = pct(level, base)
+    return "—" if v is None else f"{v:+.1f}%"
+
+
+def trade_status(a, price):
+    """Sitedeki kurallarla aynı durum etiketi: (metin, renk sınıfı)."""
+    try:
+        L = float(price)
+    except Exception:
+        return None
+    stop = a.get("stop"); up = a.get("up") or []
+    if stop and L <= float(stop): return "Seviye bozuldu", "r"
+    if up and L >= float(up[0]["p"]): return "Hedefte", "g"
+    lo, hi = a.get("buyLo"), a.get("buyHi")
+    if lo and hi:
+        lo, hi = float(lo), float(hi)
+        if lo <= L <= hi: return "ALIM BÖLGESİNDE", "g"
+        if hi < L <= hi * 1.03: return "Yaklaşıyor", "a"
+        if L < lo: return "Bölgenin altında", "a"
+        return "Bekliyor", "n"
+    return "Takipte", "n"
+
+
+def levels_html(a, price):
+    if not a:
+        return ""
+    up = a.get("up") or []
+    cells = []
+    if a.get("buyLo") and a.get("buyHi"):
+        cells.append(f'<div>Alım bölgesi<b>{fmt_level(float(a["buyLo"]))}–{fmt_level(float(a["buyHi"]))}</b><i>{pct_txt(a["buyHi"], price)}</i></div>')
+    else:
+        cells.append(f'<div>Analiz fiyatı<b>{fmt_level(float(a.get("price") or 0))}</b><i>{html.escape(str(a.get("tf") or ""))}</i></div>')
+    if a.get("stop"):
+        cells.append(f'<div>Zarar-kes<b class="bi-dn">{fmt_level(float(a["stop"]))}</b><i class="bi-dn">{pct_txt(a["stop"], price)}</i></div>')
+    if up:
+        cells.append(f'<div>1. hedef<b class="bi-up">{fmt_level(float(up[0]["p"]))}</b><i class="bi-up">{pct_txt(up[0]["p"], price)}</i></div>')
+    return '<div class="bi-lv">' + "".join(cells) + "</div>"
+
+
+def bist_card(a):
+    price = float(a.get("last") or a.get("price") or 0)
+    stt = trade_status(a, price)
+    when = ""
+    if a.get("lastAt"):
+        try:
+            when = datetime.fromisoformat(str(a["lastAt"]).replace("Z", "+00:00")).astimezone(TR_TZ).strftime("%d.%m %H:%M")
+        except Exception:
+            when = ""
+    src = " · ".join(x for x in [html.escape(str(a.get("lastSrc") or "")), when] if x) or "analiz fiyatı"
+    tag = f'<span class="bi-tag {stt[1]}">{html.escape(stt[0])}</span>' if stt else ""
+    return (f'<div class="bi-cc"><div class="bi-ch"><span class="bi-lg" style="background:#7dd3fc">{html.escape(a["sym"][:4])}</span>'
+            f'<span class="bi-nm"><b>{html.escape(a.get("name") or a["sym"])}</b><small>{html.escape(a["sym"])} · BIST · {html.escape(str(a.get("tf") or ""))}</small></span>{tag}</div>'
+            f'<div class="bi-cp"><b>₺{fmt_level(price)}</b></div>'
+            f'{levels_html(a, price)}<div class="bi-cz"><span>Son kayıtlı fiyat: {src}</span></div></div>')
+
+
+def ladder_chart(a, price):
+    up = [(float(x["p"]), x.get("l", "")) for x in (a.get("up") or [])]
+    dn = [(float(x["p"]), x.get("l", "")) for x in (a.get("down") or [])]
+    fig = go.Figure()
+    for p_, l_ in up:
+        fig.add_hline(y=p_, line_color="#22c55e", line_width=1.5,
+                      annotation_text=f"{fmt_price(p_)} ({pct_txt(p_, price)})", annotation_font_color="#4ade80", annotation_position="right")
+    for p_, l_ in dn:
+        fig.add_hline(y=p_, line_color="#ef4444", line_width=1.5,
+                      annotation_text=f"{fmt_price(p_)} ({pct_txt(p_, price)})", annotation_font_color="#f87171", annotation_position="right")
+    if a.get("stop"):
+        fig.add_hline(y=float(a["stop"]), line_color="#ef4444", line_dash="dash", line_width=1.5,
+                      annotation_text=f"Zarar-kes {fmt_price(float(a['stop']))}", annotation_font_color="#f87171", annotation_position="left")
+    if a.get("buyLo") and a.get("buyHi"):
+        fig.add_hrect(y0=float(a["buyLo"]), y1=float(a["buyHi"]), fillcolor="#f59e0b", opacity=.18, line_width=0,
+                      annotation_text="Alım bölgesi", annotation_position="left", annotation_font_color="#fbbf24")
+    fig.add_hline(y=price, line_color="#f3f7ff", line_width=3,
+                  annotation_text=f"Şimdi {fmt_price(price)}", annotation_font_color="#f3f7ff", annotation_position="left")
+    ys = [price] + [x[0] for x in up + dn] + ([float(a["stop"])] if a.get("stop") else [])
+    fig.update_layout(height=430, template="plotly_dark", paper_bgcolor="#0d192b", plot_bgcolor="#0d192b",
+                      margin=dict(l=10, r=10, t=10, b=10), showlegend=False,
+                      xaxis=dict(visible=False, range=[0, 1]), yaxis=dict(range=[min(ys) * .97, max(ys) * 1.03], gridcolor="#20334e"))
+    return fig
+
+
+def render_analysis(a, price):
+    stt = trade_status(a, price)
+    sig = str(a.get("sig") or "")
+    sig_cls = "g" if sig == "AL" else ("r" if sig == "SAT" else "n")
+    tags = f'<span class="bi-tag {sig_cls}">{html.escape(sig)} sinyali</span> '
+    if stt: tags += f'<span class="bi-tag {stt[1]}">{html.escape(stt[0])}</span>'
+    trend = {"d": "Düşüş trendi", "y": "Yatay", "u": "Yükseliş trendi"}.get(a.get("trend"), "")
+    st.markdown(f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span class="bi-title" style="font-size:1.8rem;margin:0">{html.escape(a["sym"])}</span>{tags}</div>'
+                f'<div class="bi-note">{" · ".join(html.escape(x) for x in [a.get("name", ""), a.get("mk", ""), str(a.get("tf") or ""), trend, "Analiz " + str(a.get("date", ""))] if x)}</div>',
+                unsafe_allow_html=True)
+    up = a.get("up") or []; dn = a.get("down") or []
+    last_up = float(up[-1]["p"]) if up else None
+    last_dn = float(dn[-1]["p"]) if dn else None
+    rr = None
+    if up and a.get("stop") and float(a["stop"]) < price:
+        rr = (float(up[0]["p"]) - price) / (price - float(a["stop"]))
+    c1, c2, c3 = st.columns(3)
+    c1.markdown(f'<div class="bi-big"><span>Yükselirse (son hedef)</span><b class="bi-up">{pct_txt(last_up, price) if last_up else "—"}</b><span>{fmt_price(last_up) if last_up else ""}</span></div>', unsafe_allow_html=True)
+    c2.markdown(f'<div class="bi-big"><span>Düşerse (en derin destek)</span><b class="bi-dn">{pct_txt(last_dn, price) if last_dn else "—"}</b><span>{fmt_price(last_dn) if last_dn else ""}</span></div>', unsafe_allow_html=True)
+    c3.markdown(f'<div class="bi-big"><span>Risk / Ödül (1. hedef)</span><b>{"1 : " + format(rr, ".1f") if rr and rr > 0 else "—"}</b><span>Zarar-kes {fmt_price(float(a["stop"])) if a.get("stop") else "—"}</span></div>', unsafe_allow_html=True)
+    st.plotly_chart(ladder_chart(a, price), use_container_width=True)
+    l, r = st.columns(2)
+    with l:
+        st.markdown("#### 🟢 Yükselirse: hedefler")
+        st.markdown("".join(f'<div class="bi-li"><span>{i}. {html.escape(x.get("l", ""))}<small>{fmt_price(float(x["p"]))}</small></span><b class="bi-up">{pct_txt(x["p"], price)}</b></div>' for i, x in enumerate(up, 1)), unsafe_allow_html=True)
+    with r:
+        st.markdown("#### 🔴 Düşerse: destekler")
+        rows = "".join(f'<div class="bi-li"><span>{i}. {html.escape(x.get("l", ""))}<small>{fmt_price(float(x["p"]))}</small></span><b class="bi-dn">{pct_txt(x["p"], price)}</b></div>' for i, x in enumerate(dn, 1))
+        if a.get("stop"):
+            rows += f'<div class="bi-li"><span>✕ Zarar-kes (kapanış bazında)<small>{fmt_price(float(a["stop"]))}</small></span><b class="bi-dn">{pct_txt(a["stop"], price)}</b></div>'
+        st.markdown(rows, unsafe_allow_html=True)
+    if a.get("note"):
+        st.markdown("#### Yorum")
+        for n in a["note"]:
+            st.markdown(f"- {n}")
+    plan = a.get("plan") or {}
+    cols = [(t, plan.get(k)) for t, k in [("Giriş planı", "giris"), ("Kâr alma", "cikis"), ("Riskler", "risk")] if plan.get(k)]
+    if cols:
+        for col, (title, items_) in zip(st.columns(len(cols)), cols):
+            col.markdown(f"**{title}**\n" + "\n".join(f"- {x}" for x in items_))
+    st.caption("Seviyeler teknik analiz senaryosudur; kesin tahmin veya yatırım tavsiyesi değildir.")
 
 
 def render_watchlist(symbols):
     if not symbols:
         st.caption("Takip listesi boş. Soldaki menüden parite ekleyin.")
         return
+    amap = {a["sym"]: a for a in load_takip()}
     try:
         tick = get_watch_tickers(tuple(symbols))
     except Exception as exc:
@@ -229,7 +400,8 @@ def render_watchlist(symbols):
             pts = get_sparkline(sym)
         except Exception:
             pts = []
-        cards.append(watch_card(sym, t, pts))
+        cards.append(watch_card(sym, t, pts, amap.get(sym)))
+        LIVE_PRICES[sym] = float(t["lastPrice"])
     st.markdown('<div class="bi-cards">' + "".join(cards) + "</div>", unsafe_allow_html=True)
     st.caption(f"Güncellendi: {datetime.now(TR_TZ).strftime('%d.%m.%Y %H:%M:%S')} (Türkiye) · 7 günlük grafik: 1 saatlik kapanışlar · Fiyatlar dakikada bir yenilenir.")
 
@@ -346,7 +518,8 @@ with st.sidebar:
     page = st.radio("MENÜ", ["Genel Bakış", "Tüm Binance Tarayıcı", "Alım Fırsatları", "Teknik Analiz", "Sanal Portföy", "BIST Tarayıcı", "Analiz Geçmişi"], label_visibility="collapsed")
     st.divider()
     st.markdown("**Takip listesi**")
-    watch_raw = st.text_input("Pariteler (virgülle)", value=", ".join(DEFAULT_WATCHLIST), help="Örn. BTCUSDT, ETHUSDT")
+    _takip_crypto = [a["sym"] for a in load_takip() if a.get("mk") == "Kripto"]
+    watch_raw = st.text_input("Pariteler (virgülle)", value=", ".join(_takip_crypto or DEFAULT_WATCHLIST), help="Örn. BTCUSDT, ETHUSDT")
     watchlist = [w.strip().upper() for w in watch_raw.split(",") if w.strip()][:20]
     st.divider()
     st.markdown("**Piyasa ayarları**")
@@ -426,6 +599,27 @@ if page == "Genel Bakış":
             render_watchlist(watchlist)
     else:
         render_watchlist(watchlist)
+    takip = load_takip()
+    bist = [a for a in takip if a.get("mk") == "BIST"]
+    if bist:
+        st.markdown("<div class='bi-section'>BIST TAKİP · SON KAYITLI FİYAT</div>", unsafe_allow_html=True)
+        st.markdown('<div class="bi-cards">' + "".join(bist_card(a) for a in bist) + "</div>", unsafe_allow_html=True)
+    if takip:
+        st.markdown("<div class='bi-section'>ANALİZ MASASI</div>", unsafe_allow_html=True)
+        labels = {f'{a["sym"]} · {a.get("name", "")}': a for a in takip}
+        pick = st.selectbox("Detayını görmek istediğin analiz", list(labels.keys()), key="desk_pick")
+        a = labels[pick]
+        cur_price = LIVE_PRICES.get(a["sym"])
+        if cur_price is None and a.get("mk") == "Kripto":
+            try:
+                cur_price = float(get_watch_tickers((a["sym"],))[a["sym"]]["lastPrice"])
+            except Exception:
+                cur_price = None
+        if cur_price is None:
+            cur_price = float(a.get("last") or a.get("price"))
+        render_analysis(a, cur_price)
+    else:
+        st.caption("takip.json bulunamadı; analiz seviyeleri gösterilemiyor.")
     st.markdown("<div class='bi-section'>PİYASA KONTROL MERKEZİ</div>", unsafe_allow_html=True)
     if scan is None:
         st.info("Tüm piyasanın taraması ve alım/risk sinyalleri için 'TÜM PİYASAYI TARA' düğmesine basın.")

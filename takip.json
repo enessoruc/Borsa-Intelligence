@@ -1,0 +1,756 @@
+{
+ "guncelleme": "2026-12-11",
+ "aciklama": "Borsa Analiz Masası takip listesi. Seviyeler teknik analiz senaryosudur, yatırım tavsiyesi değildir.",
+ "analizler": [
+  {
+   "id": "ADA-2026-12-11",
+   "sym": "ADAUSDT",
+   "name": "Cardano",
+   "mk": "Kripto",
+   "tf": "Günlük",
+   "date": "2026-12-11",
+   "price": 0.125665,
+   "last": 0.122413,
+   "lastAt": "2026-12-11T15:08:00Z",
+   "sig": "AL",
+   "trend": "d",
+   "buyLo": 0.1245,
+   "buyHi": 0.1265,
+   "stop": 0.1215,
+   "up": [
+    {
+     "l": "10 Aralık tepesi",
+     "p": 0.1335
+    },
+    {
+     "l": "20 günlük ortalama",
+     "p": 0.1405
+    },
+    {
+     "l": "Kasım direnci",
+     "p": 0.1539
+    }
+   ],
+   "down": [
+    {
+     "l": "Son 7 günün dibi",
+     "p": 0.1186
+    },
+    {
+     "l": "Çöküş dibi",
+     "p": 0.1104
+    }
+   ],
+   "note": [
+    "CoinGecko canlı: 0,1257 $ (24s %-3,1). Fiyat 0,1258 desteğinin tam üstünde: alım bölgesinde.",
+    "9 Aralık'ta MACD yukarı kesmişti. Bugünkü düşüş desteği test ediyor; tutunursa risk/ödül iyi: ≈%3 riske karşı ilk hedef %6, ikinci %12.",
+    "Dikkat: destek piyasa geneli düşerken test ediliyor. BTC 45.500 altına inerse ADA da 0,1215'i kırabilir."
+   ],
+   "plan": {
+    "cikis": [
+     "0,1335'te kısmi kâr",
+     "0,1405 ana hedef"
+    ],
+    "giris": [
+     "0,1245–0,1265; saatlik kapanış bölgede tutunursa"
+    ],
+    "risk": [
+     "0,1215 altı: çık (≈%-3,3)"
+    ]
+   }
+  },
+  {
+   "id": "AVAX-2026-12-11",
+   "sym": "AVAXUSDT",
+   "name": "Avalanche",
+   "mk": "Kripto",
+   "tf": "Günlük",
+   "date": "2026-12-11",
+   "price": 5.64,
+   "last": 5.54,
+   "lastAt": "2026-12-11T15:08:00Z",
+   "sig": "BEKLE",
+   "trend": "d",
+   "buyLo": 5.5,
+   "buyHi": 5.58,
+   "stop": 5.3,
+   "up": [
+    {
+     "l": "10 Aralık tepesi",
+     "p": 5.95
+    },
+    {
+     "l": "Ara direnç",
+     "p": 6.28
+    },
+    {
+     "l": "Kasım direnci",
+     "p": 6.82
+    }
+   ],
+   "down": [
+    {
+     "l": "9 Aralık dibi",
+     "p": 5.544
+    },
+    {
+     "l": "Son 7 günün dibi",
+     "p": 5.22
+    },
+    {
+     "l": "Çöküş dibi",
+     "p": 5
+    }
+   ],
+   "note": [
+    "CoinGecko canlı: 5,64 $ (24s %-1,4). MACD 9 Aralık'ta kesişmeye çok yakındı; sinyal henüz netleşmedi.",
+    "Alım bölgesi 5,50–5,58: 9 Aralık dibinin çevresi."
+   ],
+   "plan": {
+    "cikis": [
+     "5,95'te kısmi kâr",
+     "6,28 ana hedef"
+    ],
+    "giris": [
+     "5,50–5,58 bölgesinde"
+    ],
+    "risk": [
+     "5,30 altı: çık (≈%-4)"
+    ]
+   }
+  },
+  {
+   "id": "BTC-2026-12-09",
+   "sym": "BTCUSDT",
+   "name": "Bitcoin",
+   "mk": "Kripto",
+   "tf": "Günlük",
+   "date": "2026-12-11",
+   "price": 46903,
+   "last": 45698,
+   "lastAt": "2026-12-11T15:08:00Z",
+   "sig": "BEKLE",
+   "trend": "d",
+   "buyLo": 45500,
+   "buyHi": 46300,
+   "stop": 44000,
+   "up": [
+    {
+     "l": "Bu haftanın ara tepesi",
+     "p": 48560
+    },
+    {
+     "l": "10 Aralık tepesi",
+     "p": 51100
+    },
+    {
+     "l": "20 günlük ortalama",
+     "p": 55185
+    }
+   ],
+   "down": [
+    {
+     "l": "9 Aralık dibi",
+     "p": 45870
+    },
+    {
+     "l": "Son 7 günün dibi",
+     "p": 42899
+    },
+    {
+     "l": "Çöküş dibi",
+     "p": 40833
+    }
+   ],
+   "note": [
+    "CoinGecko canlı: 46.903 $ (24s %-2,6). 10 Aralık'taki 51.100 tepkisi geri verildi.",
+    "Alım bölgesi 45.500–46.300: 9 Aralık dibinin test edildiği yer. Bölgede tutunursa 48.560 ve 51.100 hedef.",
+    "44.000 altında senaryo bozulur; 42.900 ve 40.800 dipleri gündeme gelir. Tüm coinler BTC'ye bağlı hareket ediyor."
+   ],
+   "plan": {
+    "cikis": [
+     "48.560'ta kısmi kâr",
+     "51.100 ana hedef"
+    ],
+    "giris": [
+     "45.500–46.300 bölgesinde, saatlik mumda tutunma görünce"
+    ],
+    "risk": [
+     "44.000 altı: çık (bölgeden ≈%-4,5)"
+    ]
+   }
+  },
+  {
+   "id": "ETH-2026-12-09",
+   "sym": "ETHUSDT",
+   "name": "Ethereum",
+   "mk": "Kripto",
+   "tf": "Günlük",
+   "date": "2026-12-11",
+   "price": 1458.98,
+   "last": 1414.61,
+   "lastAt": "2026-12-11T15:08:00Z",
+   "sig": "AL",
+   "trend": "d",
+   "buyLo": 1405,
+   "buyHi": 1435,
+   "stop": 1370,
+   "up": [
+    {
+     "l": "Bu haftanın ara tepesi",
+     "p": 1521
+    },
+    {
+     "l": "Son 7 günün tepesi",
+     "p": 1567
+    },
+    {
+     "l": "20 günlük ortalama",
+     "p": 1607
+    }
+   ],
+   "down": [
+    {
+     "l": "10 Aralık dibi",
+     "p": 1435
+    },
+    {
+     "l": "9 Aralık dibi",
+     "p": 1403
+    },
+    {
+     "l": "Son 7 günün dibi",
+     "p": 1309
+    }
+   ],
+   "note": [
+    "CoinGecko canlı: 1.459 $ (24s %-0,8). 9 Aralık'taki MACD AL sinyali bozulmadı; destekler korunuyor.",
+    "Alım bölgesi 1.405–1.435: son iki günün dipleri. Şu an bölgenin ≈%1,7 üstünde.",
+    "1.370 altında sinyal bozulur, 1.309 dibi test edilebilir."
+   ],
+   "plan": {
+    "cikis": [
+     "1.521'de kısmi kâr",
+     "1.567–1.607 ana hedef"
+    ],
+    "giris": [
+     "1.405–1.435 bölgesinde"
+    ],
+    "risk": [
+     "1.370 altı: çık (bölgeden ≈%-3,5)"
+    ]
+   }
+  },
+  {
+   "id": "LTC-2026-12-11",
+   "sym": "LTCUSDT",
+   "name": "Litecoin",
+   "mk": "Kripto",
+   "tf": "Günlük",
+   "date": "2026-12-11",
+   "price": 36.93,
+   "last": 36.93,
+   "lastAt": "2026-12-11T15:08:00Z",
+   "sig": "AL",
+   "trend": "y",
+   "buyLo": 34.3,
+   "buyHi": 35.3,
+   "stop": 33,
+   "up": [
+    {
+     "l": "Son 7 günün tepesi",
+     "p": 39.4
+    },
+    {
+     "l": "Kırılan destek (direnç)",
+     "p": 40.6
+    },
+    {
+     "l": "Kasım direnci",
+     "p": 45.7
+    }
+   ],
+   "down": [
+    {
+     "l": "9 Aralık dibi",
+     "p": 34.3
+    },
+    {
+     "l": "Ara dip",
+     "p": 33.2
+    },
+    {
+     "l": "Çöküş dibi",
+     "p": 31.13
+    }
+   ],
+   "note": [
+    "CoinGecko canlı: 36,93 $ (24s %+4,2). Piyasa düşerken yükselen tek büyük coin: göreli güç var.",
+    "Dipten (31,9) bu yana %16 toparladı; şu an alım bölgesinin üstünde, kovalamak yerine geri çekilme beklenmeli."
+   ],
+   "plan": {
+    "cikis": [
+     "39,4'te kısmi kâr",
+     "40,6 ana hedef"
+    ],
+    "giris": [
+     "34,3–35,3'e geri çekilmede"
+    ],
+    "risk": [
+     "33 altı: çık"
+    ]
+   }
+  },
+  {
+   "id": "SOL-2026-12-11",
+   "sym": "SOLUSDT",
+   "name": "Solana",
+   "mk": "Kripto",
+   "tf": "Günlük",
+   "date": "2026-12-11",
+   "price": 57.35,
+   "last": 56.05,
+   "lastAt": "2026-12-11T15:08:00Z",
+   "sig": "BEKLE",
+   "trend": "d",
+   "buyLo": 54.6,
+   "buyHi": 55.6,
+   "stop": 52.5,
+   "up": [
+    {
+     "l": "Bu haftanın tepesi",
+     "p": 61.9
+    },
+    {
+     "l": "Ara direnç",
+     "p": 67.3
+    },
+    {
+     "l": "Kasım direnci",
+     "p": 74.25
+    }
+   ],
+   "down": [
+    {
+     "l": "Son 7 günün dibi",
+     "p": 55.27
+    },
+    {
+     "l": "Çöküş dibi",
+     "p": 52
+    }
+   ],
+   "note": [
+    "CoinGecko canlı: 57,35 $ (24s %-4,2). 58,58 desteği kırıldı; zayıf duruyor.",
+    "Alım bölgesi 54,6–55,6: son 7 günün dibi. Oraya gelmeden alım önerilmez."
+   ],
+   "plan": {
+    "cikis": [
+     "61,9'da kısmi kâr"
+    ],
+    "giris": [
+     "54,6–55,6 bölgesinde tutunursa"
+    ],
+    "risk": [
+     "52,5 altı: çık (≈%-5)"
+    ]
+   }
+  },
+  {
+   "id": "XRP-2026-12-11",
+   "sym": "XRPUSDT",
+   "name": "XRP",
+   "mk": "Kripto",
+   "tf": "Günlük",
+   "date": "2026-12-11",
+   "price": 0.778,
+   "last": 0.76078,
+   "lastAt": "2026-12-11T15:08:00Z",
+   "sig": "BEKLE",
+   "trend": "d",
+   "buyLo": 0.755,
+   "buyHi": 0.77,
+   "stop": 0.735,
+   "up": [
+    {
+     "l": "Bu haftanın tepesi",
+     "p": 0.83
+    },
+    {
+     "l": "Ara direnç",
+     "p": 0.873
+    },
+    {
+     "l": "Kasım direnci",
+     "p": 0.987
+    }
+   ],
+   "down": [
+    {
+     "l": "9 Aralık dibi",
+     "p": 0.7638
+    },
+    {
+     "l": "Son 7 günün dibi",
+     "p": 0.7219
+    },
+    {
+     "l": "Çöküş dibi",
+     "p": 0.6461
+    }
+   ],
+   "note": [
+    "CoinGecko canlı: 0,778 $ (24s %-2,9).",
+    "Alım bölgesi 0,755–0,770: 9 Aralık dibinin çevresi."
+   ],
+   "plan": {
+    "cikis": [
+     "0,83'te kısmi kâr",
+     "0,873 ana hedef"
+    ],
+    "giris": [
+     "0,755–0,770 bölgesinde"
+    ],
+    "risk": [
+     "0,735 altı: çık (≈%-3,7)"
+    ]
+   }
+  },
+  {
+   "id": "ALCTL-2026-12-09",
+   "sym": "ALCTL",
+   "name": "Alcatel Lucent Teletaş",
+   "mk": "BIST",
+   "tf": "Haftalık",
+   "date": "2026-12-09",
+   "price": 60.95,
+   "last": 58.4,
+   "lastAt": "2026-12-11T15:08:00Z",
+   "lastSrc": "Midas",
+   "sig": "AL",
+   "trend": "d",
+   "stop": 58,
+   "up": [
+    {
+     "l": "7 Aralık tepesi",
+     "p": 63.75
+    },
+    {
+     "l": "1-2 Aralık tepeleri",
+     "p": 67.7
+    },
+    {
+     "l": "30 Kasım tepesi",
+     "p": 68.95
+    },
+    {
+     "l": "Ekim ortası kırılma bölgesi",
+     "p": 75
+    }
+   ],
+   "down": [
+    {
+     "l": "9 Aralık dibi",
+     "p": 59.35
+    },
+    {
+     "l": "52 hafta dibi",
+     "p": 58.7
+    },
+    {
+     "l": "Psikolojik seviye (altında geçmiş destek yok)",
+     "p": 55
+    },
+    {
+     "l": "Psikolojik seviye",
+     "p": 50
+    }
+   ],
+   "note": [
+    "Haftalık grafikteki gösterge AL verdi (son mumların altında yeşil üçgen). Ancak gösterge 'Repainting Mode' açık çalışıyor: geçmiş sinyaller sonradan yer değiştirebiliyor.",
+    "Aynı gösterge düşüş boyunca ~88, ~80, ~75 ve ~60'ta tekrar tekrar AL verdi; her biri bir sonrakinden pahalıya alım oldu. Düşüş trendinde bu sinyal 'dip burada' demek değil, 'aşırı satım' demek.",
+    "Fiyat 60,95; 52 hafta dibi 58,70. Kesikli bantlar hâlâ aşağı bakıyor. Teyit: haftalık kapanışın 64-68 bölgesinin üstüne çıkması.",
+    "Temel taraf zayıf: 2026 ilk 9 ay 43,9 milyon TL net zarar."
+   ],
+   "plan": {
+    "cikis": [
+     "67,7–69 bölgesinde kâr al",
+     "75 ancak trend dönerse"
+    ],
+    "giris": [
+     "58,70 dibi korunur ve 63,75 üstü kapanış gelirse ilk teyit",
+     "Teyitsiz alım düşen bıçağı tutmak olur"
+    ],
+    "risk": [
+     "58 altı kapanış: çık (≈%-4,8)",
+     "58,70 kırılırsa altında grafik desteği yok; 55 ve 50 gündeme gelir"
+    ]
+   }
+  },
+  {
+   "id": "ASTOR-2026-12-10",
+   "sym": "ASTOR",
+   "name": "Astor Enerji",
+   "mk": "BIST",
+   "tf": "Haftalık",
+   "date": "2026-12-10",
+   "price": 161.4,
+   "last": 155.8,
+   "lastAt": "2026-12-11T15:08:00Z",
+   "lastSrc": "Midas",
+   "sig": "AL",
+   "trend": "y",
+   "stop": 140,
+   "up": [
+    {
+     "l": "Son haftaların tepesi",
+     "p": 172
+    },
+    {
+     "l": "Yatay bandın üstü",
+     "p": 190
+    },
+    {
+     "l": "Eylül kırılma bölgesi",
+     "p": 210
+    },
+    {
+     "l": "Eylül düşüş mumu başı",
+     "p": 245
+    }
+   ],
+   "down": [
+    {
+     "l": "Yatay bandın altı (haftalık kapanışlar)",
+     "p": 145
+    },
+    {
+     "l": "Son dip (fitil)",
+     "p": 135
+    },
+    {
+     "l": "Ocak 2026 birikim bölgesi",
+     "p": 120
+    }
+   ],
+   "note": [
+    "Haftalık grafik: 385 zirvesinden (çift tepe 355) sonra 140'a indi, son ~8 haftadır 135-190 arasında yatay. Düşüş durmuş, taban yapma denemesi var.",
+    "Gösterge ~145 ve ~135'te AL verdi; fiyat şu an ikisinin de üstünde (161,4). Dört hisse içinde AL'i henüz bozulmamış tek örnek bu. Yine de gösterge 'Repainting Mode' açık.",
+    "Üst kesikli bant (~230) hâlâ aşağı eğimli; trend dönüşü için 190 üstü haftalık kapanış gerekir.",
+    "Temel veriler bu analizde kontrol edilmedi; yalnızca grafik okuması."
+   ],
+   "plan": {
+    "cikis": [
+     "172 ve 190'da kısım kâr",
+     "210 ana hedef; 245 trend dönerse"
+    ],
+    "giris": [
+     "Şimdiki seviye veya 145'e geri çekilmede kademeli",
+     "Asıl teyit: 190 üstü haftalık kapanış"
+    ],
+    "risk": [
+     "140 altı haftalık kapanış: çık (≈%-13)",
+     "135 kırılırsa 120 test edilebilir"
+    ]
+   }
+  },
+  {
+   "id": "DERIM-2026-12-09",
+   "sym": "DERIM",
+   "name": "Derimod",
+   "mk": "BIST",
+   "tf": "Haftalık",
+   "date": "2026-12-09",
+   "price": 17.99,
+   "last": 17.9,
+   "lastAt": "2026-12-11T15:08:00Z",
+   "lastSrc": "Midas",
+   "sig": "AL",
+   "trend": "d",
+   "stop": 17.2,
+   "up": [
+    {
+     "l": "30 Kasım kapanışı",
+     "p": 19.77
+    },
+    {
+     "l": "30 Kasım tepesi",
+     "p": 20.7
+    },
+    {
+     "l": "Son 1 ayın zirvesi",
+     "p": 23.72
+    },
+    {
+     "l": "Ekim direnç bölgesi",
+     "p": 26.8
+    }
+   ],
+   "down": [
+    {
+     "l": "52 hafta dibi",
+     "p": 17.48
+    },
+    {
+     "l": "Hisse başına defter değeri",
+     "p": 16.09
+    },
+    {
+     "l": "Psikolojik seviye",
+     "p": 15
+    }
+   ],
+   "note": [
+    "Haftalık grafikteki gösterge AL verdi (17,99'un altında yeşil üçgen). Gösterge 'Repainting Mode' açık: sinyaller sonradan yer değiştirebiliyor.",
+    "Aynı gösterge ~21'de de AL vermişti; fiyat oradan 18'e indi. 2025'teki 27 ve 32 civarı AL'ler ise işe yaramış: yatay piyasada iyi, düşüş trendinde erken.",
+    "Fiyat 17,99; 52 hafta dibi 17,48. 44'ten bu yana %60 düşüş. Teyit: haftalık kapanışın 19,77-20,70 üstüne çıkması.",
+    "Temel taraf daha iyi: 2026 ilk 9 ay 86,3 milyon TL net kâr, fiyat defter değerine (16,09) yakın."
+   ],
+   "plan": {
+    "cikis": [
+     "19,77–20,70 arasında kısmi kâr",
+     "23,72 ana hedef"
+    ],
+    "giris": [
+     "17,48 dibi korunursa küçük kademe; 19,77 üstü kapanışta ikinci kademe"
+    ],
+    "risk": [
+     "17,20 altı kapanış: çık (≈%-4,4)",
+     "Dip kırılırsa defter değeri 16,09 test edilebilir"
+    ]
+   }
+  },
+  {
+   "id": "DOAS-2026-12-09",
+   "sym": "DOAS",
+   "name": "Doğuş Otomotiv",
+   "mk": "BIST",
+   "tf": "Haftalık",
+   "date": "2026-12-09",
+   "price": 106.1,
+   "last": 105.1,
+   "lastAt": "2026-12-11T15:08:00Z",
+   "lastSrc": "Midas",
+   "sig": "AL",
+   "trend": "d",
+   "stop": 98,
+   "up": [
+    {
+     "l": "Kırılan düşen destek çizgisi (geri test)",
+     "p": 120
+    },
+    {
+     "l": "Fib %38,2 + kasım tepesi bölgesi",
+     "p": 141
+    },
+    {
+     "l": "Fib %61,8",
+     "p": 163
+    },
+    {
+     "l": "2025-26 yatay bant ortası, ana direnç",
+     "p": 197.8
+    }
+   ],
+   "down": [
+    {
+     "l": "Psikolojik seviye",
+     "p": 100
+    },
+    {
+     "l": "ATR projeksiyonu (≈2 hafta)",
+     "p": 90
+    },
+    {
+     "l": "ATR projeksiyonu (≈3 hafta)",
+     "p": 80
+    }
+   ],
+   "note": [
+    "Haftalık grafikte AL sinyali geldi ama fiyat, 2025'ten beri çalışan düşen destek çizgisinin (≈118-120) altına sarktı. Bu bir dipten dönüş denemesi; trend hâlâ aşağı. Yani sinyal trende karşı.",
+    "İlk ciddi engel 120: haftalık kapanış bunun üstünde gelirse kırılım 'sahte' sayılır ve 140'lar açılır. 120 altında kaldıkça yükselişler satış yiyebilir.",
+    "Grafikte görülen bölgede 105 altında eski destek yok; düşüş sürerse 100, sonra 90 ve 80 test edilebilir."
+   ],
+   "plan": {
+    "cikis": [
+     "120'de bir kısım kâr al",
+     "140-150'de çoğunu sat, kalanı 163'e taşı"
+    ],
+    "giris": [
+     "Kademeli: 1/3 şimdi, 1/3 haftalık 120 üstü kapanışta, 1/3 100'e sarkarsa",
+     "Tek seferde tam pozisyon riskli"
+    ],
+    "risk": [
+     "Haftalık kapanış 98 altında: zarar-kes (≈%-7,6)",
+     "Satış ve brüt kâr geriliyor: 2026/3 satış %-10, brüt kâr %-26 (yıllık)"
+    ]
+   }
+  },
+  {
+   "id": "ECZYT-2026-12-10",
+   "sym": "ECZYT",
+   "name": "Eczacıbaşı Yatırım Holding",
+   "mk": "BIST",
+   "tf": "Haftalık",
+   "date": "2026-12-10",
+   "price": 138,
+   "last": 142.6,
+   "lastAt": "2026-12-11T15:08:00Z",
+   "lastSrc": "Midas",
+   "sig": "AL",
+   "trend": "d",
+   "stop": 127,
+   "up": [
+    {
+     "l": "Kırılan haftalık destek / son AL seviyesi",
+     "p": 150
+    },
+    {
+     "l": "Son tepki tepesi",
+     "p": 165
+    },
+    {
+     "l": "2025 taban bölgesi (kırıldı)",
+     "p": 200
+    },
+    {
+     "l": "Ekim kırılma bölgesi",
+     "p": 225
+    }
+   ],
+   "down": [
+    {
+     "l": "Bu haftanın dibi",
+     "p": 130
+    },
+    {
+     "l": "Psikolojik seviye",
+     "p": 125
+    },
+    {
+     "l": "Psikolojik seviye (arasında grafik desteği yok)",
+     "p": 100
+    }
+   ],
+   "note": [
+    "Haftalık grafik: bu hafta %+5,2 tepki. Fiyat 426 zirvesinden %68, ekim başındaki 235'ten %41 aşağıda. Alt kesikli bandın altında: aşırı satılmış.",
+    "Gösterge düşüşte ~180 ve ~150'de AL verdi; ikisi de tutmadı. Gösterge 'Repainting Mode' açık, sinyaller sonradan kayabilir.",
+    "Teyit: haftalık kapanışın 150 üstüne çıkması. 130 altında 100'e kadar grafikte destek yok.",
+    "Temel: holding, 2026 ilk 6 ay 650 milyon TL net zarar. Kasımda iştiraki Eczacıbaşı İlaç'ta pay alımı yaptı (payı %30,72)."
+   ],
+   "plan": {
+    "cikis": [
+     "150'de kısım kâr",
+     "165 ana hedef; 200 ancak trend dönerse"
+    ],
+    "giris": [
+     "Küçük kademe 130-138 arası; asıl alım 150 üstü haftalık kapanışta"
+    ],
+    "risk": [
+     "127 altı haftalık kapanış: çık (≈%-8)",
+     "130 kırılırsa 100'e kadar boşluk var"
+    ]
+   }
+  }
+ ]
+}
